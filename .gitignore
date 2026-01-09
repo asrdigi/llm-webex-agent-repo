@@ -1,0 +1,79 @@
+# ===============================
+# Python
+# ===============================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# ===============================
+# Virtual Environments
+# ===============================
+venv/
+.env/
+.env.*
+*.env
+
+# ===============================
+# OS / Editor Files
+# ===============================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===============================
+# Logs
+# ===============================
+*.log
+logs/
+
+# ===============================
+# LangGraph / LangChain Artifacts
+# ===============================
+.checkpoints/
+.graph_cache/
+.graphviz/
+langgraph_state.json
+
+# ===============================
+# Secrets & Credentials
+# ===============================
+token.json
+client_secret.json
+service-account.json
+*.pem
+*.key
+*.crt
+
+# ===============================
+# Docker
+# ===============================
+.dockerignore
+docker-compose.override.yml
+
+# ===============================
+# Testing / Coverage
+# ===============================
+.coverage
+htmlcov/
+.pytest_cache/
+
+# ===============================
+# Jupyter / Experiments
+# ===============================
+.ipynb_checkpoints/
+
+# ===============================
+# Temporary / Runtime Files
+# ===============================
+tmp/
+temp/
+*.tmp
