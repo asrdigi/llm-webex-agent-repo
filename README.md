@@ -52,7 +52,7 @@ venv
 .gitignore
 README.md
 
-🚨 Critical: .env must NOT be baked into Docker image.
+🚨Critical: .env must NOT be baked into Docker image.
 
 🐳 STEP 4 — Dockerfile (Production-Ready)
 
@@ -365,9 +365,174 @@ This is beyond chatbot — it is a real enterprise AI agent.
 How do i do this ? Your API must be publicly reachable
 
 ngrok (local)
-
 Cloud Run
-
 EC2
-
 Azure App Service
+
+Register Webex Webhook (Official Way)
+
+Webex must know:
+
+WHERE to send messages → your public API URL
+
+WHAT to send → new messages
+
+WHO → your bot
+
+🔴 Prerequisites (must be true)
+
+Before registering the webhook:
+
+✅ Your FastAPI app is running publicly
+Example:
+
+https://<your-cloud-run-url>/webex/webhook
+
+✅ Your .env has:
+
+WEBEX_ACCESS_TOKEN=xxxxxxxx
+
+✅ Your bot is added to the Webex room
+
+🟢 Step 1: Identify your webhook URL
+
+If using Cloud Run, your URL looks like:
+
+https://llm-webex-agent-xxxxx.a.run.app/webex/webhook
+
+👉 Copy this — you’ll need it exactly.
+
+🟢 Step 2: Create webhook via curl (recommended)
+
+Open terminal and run:
+
+curl -X POST https://webexapis.com/v1/webhooks \
+ -H "Authorization: Bearer $WEBEX_ACCESS_TOKEN" \
+ -H "Content-Type: application/json" \
+ -d '{
+"name": "LLM Webex Agent Webhook",
+"targetUrl": "https://YOUR-CLOUD-RUN-URL/webex/webhook",
+"resource": "messages",
+"event": "created"
+}'
+
+🔁 Replace:
+
+https://YOUR-CLOUD-RUN-URL/webex/webhook
+
+✅ Expected success response
+
+You should see something like:
+
+{
+"id": "Y2lzY29zcGFyazovL3VybjpXRUJIT09LLz...",
+"name": "LLM Webex Agent Webhook",
+"resource": "messages",
+"event": "created",
+"targetUrl": "https://...",
+"status": "active"
+}
+
+🎉 Webhook registered!
+
+🟢 Step 3: Verify webhook exists
+
+Run:
+
+curl -X GET https://webexapis.com/v1/webhooks \
+ -H "Authorization: Bearer $WEBEX_ACCESS_TOKEN"
+
+You should see your webhook listed.
+
+🟢 Step 4: Test end-to-end
+
+Open Webex
+
+Go to the room where bot is added
+
+Send message:
+
+Hello agent
+
+What should happen:
+
+Webex sends webhook → your API
+
+API fetches message text
+
+LangGraph reasons
+
+Bot replies in same room
+
+Your Cloud Run service is now successfully pulling code from GitHub and deploying it.
+
+Your screenshot proves it beyond doubt:
+
+🧾 Evidence from your Cloud Build
+Item Value
+Build status ✅ Successful
+Source asrdigi/llm-webex-agent-repo
+Branch master
+Commit a32532f
+Trigger github-connect-service
+
+This means:
+
+GitHub → Cloud Build → Docker → Cloud Run is fully wired and working.
+
+Your pipeline is now:
+
+GitHub Push
+↓
+Cloud Build Trigger
+↓
+Dockerfile build
+↓
+Container pushed
+↓
+Cloud Run Revision deployed
+↓
+Live HTTPS endpoint
+
+🧠 Why you got Method Not Allowed
+
+You ran:
+
+curl -X POST https://github-connect-service-531835007512.asia-south1.run.app
+
+But your FastAPI only has:
+
+@app.get("/")
+def health():
+return {"status": "ok"}
+
+So POST to / returns 405 Method Not Allowed — this is correct behavior.
+
+✅ Test it correctly
+
+Run:
+
+curl https://github-connect-service-531835007512.asia-south1.run.app
+
+You should see:
+
+{"status":"ok"}
+
+That proves your API is live.
+
+🎯 Next Step
+
+Now your Agentic AI Webex service is:
+
+✔ Dockerized
+✔ Deployed
+✔ GitHub-connected
+✔ Auto-updating
+✔ Public HTTPS
+
+Next we will:
+
+👉 Register this URL as a Webex Webhook
+so Webex messages automatically reach your AI.
+
+Webhooks A webhook is an HTTP callback, or an HTTP POST, to a specified URL that notifies your app when a particular activity or “event” has occurred in one of your resources on the Webex platform...The benefit of using webhooks is that they allow your application to receive real-time data from Webex, so you can keep up with the state of your resources
